@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChzzkRecap — 치지직 연말결산 UI 변환기</title>
+  <style>
+    :root {
+      --chzzk-green: #00FFA3;
+      --chzzk-blue: #00D4FF;
+      --bg: #0F1012;
+      --card: #1A1D21;
+      --border: #2C3036;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 16, 18, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--chzzk-green);
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #D1D5DB;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    .nav-links a.active {
+      background: var(--chzzk-green);
+      color: #111315;
+    }
+
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #162922 0%, #15181C 100%);
+      border: 1px solid #264237;
+      border-radius: 20px;
+      padding: 32px 28px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 255, 163, 0.15);
+      color: var(--chzzk-green);
+      border: 1px solid rgba(0, 255, 163, 0.35);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: #C7D2CE;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 255, 163, 0.55);
+      box-shadow: 0 14px 28px rgba(0, 255, 163, 0.08);
+    }
+
+    .card-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 255, 163, 0.12);
+      color: var(--chzzk-green);
+    }
+
+    .card-tag.blue {
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--chzzk-blue);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .card-link {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--chzzk-green);
+      margin-top: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: #6B7280;
+      font-size: 0.78rem;
+      padding: 20px;
+      border-top: 1px solid #1F2227;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" width="66" height="20" fill="none" viewBox="0 0 100 30" aria-hidden="true">
+          <path fill="currentColor" d="m26.245 5.223-3.594 19.554h7.206l3.588-19.554zm9.685 0-.96 5.228h8.78L32.336 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994l7.791-9.78zm-12.17 0h-8.183L19.74 0h-8.184L3.765 9.774h8.19L0 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994zm34.827 0-3.594 19.554h7.2l3.594-19.554zm9.68 0-.956 5.228h8.73L64.678 24.777h8.184l6.142-7.744-1.422 7.744h7.205l1.797-9.774H80.62l7.757-9.78zm27.075 14.326 2.633-14.326h-7.2l-3.594 19.554h4.658L90.88 30h7.204L100 19.549z"></path>
+        </svg>
+        <span>Recap</span>
+      </a>
+      <nav class="nav-links" aria-label="페이지 이동">
+        <a href="index.html" class="active">홈</a>
+        <a href="chzzkRecap.html">2025 시청 리포트</a>
+        <a href="chzzk_recap_2026.html">2026 학교생활기록부</a>
+        <a href="chzzk_recap_2026_global.html">2026 전체 결산</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">CHZZK RECAP · JSON UI VIEWER</span>
+      <h1>치지직 연말결산 UI 변환기</h1>
+      <p>
+        치지직 API 응답 JSON을 붙여넣어 연도별·화면별 연말결산 UI로 바로 변환해 볼 수 있는 정적 웹 페이지 모음입니다.<br>
+        모든 페이지는 처음에 빈 입력창만 표시되며, 입력한 JSON은 서버로 전송되지 않고 브라우저에서만 처리됩니다.
+      </p>
+    </section>
+
+    <section class="grid">
+      <a class="card" href="chzzkRecap.html">
+        <span class="card-tag blue">2025 RECAP</span>
+        <h2>2025 시청 리포트</h2>
+        <p>
+          총 시청 시간, 통나무 파워, 시청 랭킹 리스트, 클립 생성·재생 통계를 카드 형태로 변환합니다.
+        </p>
+        <span class="card-link">열기 →</span>
+      </a>
+
+      <a class="card" href="chzzk_recap_2026.html">
+        <span class="card-tag">2026 PERSONAL</span>
+        <h2>2026 학교생활기록부</h2>
+        <p>
+          개인 연말결산 JSON(`recordFront`, `recordBack`, `award`, `badge`)을 생활기록부·성적표·상장 UI로 변환합니다.
+        </p>
+        <span class="card-link">열기 →</span>
+      </a>
+
+      <a class="card" href="chzzk_recap_2026_global.html">
+        <span class="card-tag">2026 GLOBAL</span>
+        <h2>2026 전체 결산 & 스타강사</h2>
+        <p>
+          서비스 전체 기록(`serviceTotal`), 월별 주요 학사일정, 올해의 스타강사 7인 카드로 변환합니다.
+        </p>
+        <span class="card-link">열기 →</span>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    ChzzkRecap · GitHub Pages 정적 웹 앱
+  </footer>
+</body>
+</html>

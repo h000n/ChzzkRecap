@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>치지직 시청 리포트</title>
+    <title>2025 치지직 시청 리포트 — ChzzkRecap</title>
     <style>
         :root {
             --chzzk-green: #00ffa3;
@@ -14,19 +14,90 @@
             --text-main: #ffffff;
             --text-sub: #adadad;
             --clip-color: #ffda6a;
+            --border-color: #2c3036;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Pretendard', sans-serif;
+            font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
-            padding: 20px;
+            padding: 0;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(15, 16, 18, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--chzzk-green);
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-links a.active {
+            background: var(--chzzk-green);
+            color: #111315;
         }
 
         .container {
             max-width: 750px;
             margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+
+        .page-title {
+            margin: 0 0 14px;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .page-title span {
+            color: var(--chzzk-blue);
         }
 
         /* 입력 섹션 */
@@ -35,50 +106,86 @@
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 20px;
-            transition: all 0.5s ease;
+            transition: all 0.4s ease;
             border: 1px solid #333;
         }
 
         .input-section.shrunk {
-            padding: 10px 20px;
+            padding: 12px 16px;
             background-color: #16181b;
         }
 
-        .input-section.shrunk textarea { height: 40px; opacity: 0.5; }
+        .input-section.shrunk textarea {
+            height: 44px;
+            opacity: 0.65;
+        }
 
         textarea {
             width: 100%;
-            height: 100px;
+            height: 150px;
             background-color: var(--input-bg);
-            color: #00ff00;
+            color: #00ffa3;
             border: 1px solid #444;
             border-radius: 8px;
-            padding: 10px;
-            box-sizing: border-box;
-            font-family: monospace;
-            font-size: 0.8rem;
-            resize: none;
+            padding: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--chzzk-green);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
         }
 
         button {
-            width: 100%;
-            margin-top: 10px;
             padding: 12px;
-            background-color: var(--chzzk-green);
-            color: #000;
             border: none;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background-color: var(--chzzk-green);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background-color: #33ffb5;
+        }
+
+        .btn-secondary {
+            padding: 12px 16px;
+            background-color: #2f333a;
+            color: #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3b4048;
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #fb7185;
         }
 
         /* 요약 카드 */
         .summary-container {
-            display: grid;
+            display: none;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
             margin-bottom: 25px;
-            display: none;
         }
 
         .summary-card {
@@ -104,21 +211,22 @@
             border: 1px solid transparent;
         }
 
-        .rank-number { font-size: 1.2rem; font-weight: 800; width: 35px; color: var(--chzzk-green); }
-        .channel-img { width: 60px; height: 60px; border-radius: 50%; margin: 0 15px; border: 2px solid #333; }
-        
-        .info { flex-grow: 1; }
+        .rank-number { font-size: 1.2rem; font-weight: 800; width: 35px; color: var(--chzzk-green); flex-shrink: 0; }
+        .channel-img { width: 60px; height: 60px; border-radius: 50%; margin: 0 15px; border: 2px solid #333; object-fit: cover; flex-shrink: 0; }
+
+        .info { flex-grow: 1; min-width: 0; }
         .channel-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 6px; }
-        
+
         /* 통계 라인 */
         .stats-group { display: flex; flex-direction: column; gap: 4px; }
-        
-        .main-stats { display: flex; gap: 15px; font-size: 0.9rem; color: var(--text-sub); }
+
+        .main-stats { display: flex; flex-wrap: wrap; gap: 15px; font-size: 0.9rem; color: var(--text-sub); }
         .main-stats strong { color: var(--text-main); }
         .tong-power { color: var(--chzzk-blue) !important; }
 
         .clip-stats {
             display: flex;
+            flex-wrap: wrap;
             gap: 12px;
             font-size: 0.8rem;
             color: #888;
@@ -134,10 +242,33 @@
 </head>
 <body>
 
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="index.html" class="brand">
+            <svg xmlns="http://www.w3.org/2000/svg" width="66" height="20" fill="none" viewBox="0 0 100 30" aria-hidden="true">
+                <path fill="currentColor" d="m26.245 5.223-3.594 19.554h7.206l3.588-19.554zm9.685 0-.96 5.228h8.78L32.336 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994l7.791-9.78zm-12.17 0h-8.183L19.74 0h-8.184L3.765 9.774h8.19L0 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994zm34.827 0-3.594 19.554h7.2l3.594-19.554zm9.68 0-.956 5.228h8.73L64.678 24.777h8.184l6.142-7.744-1.422 7.744h7.205l1.797-9.774H80.62l7.757-9.78zm27.075 14.326 2.633-14.326h-7.2l-3.594 19.554h4.658L90.88 30h7.204L100 19.549z"></path>
+            </svg>
+            <span>Recap</span>
+        </a>
+        <nav class="nav-links" aria-label="페이지 이동">
+            <a href="index.html">홈</a>
+            <a href="chzzkRecap.html" class="active">2025 시청 리포트</a>
+            <a href="chzzk_recap_2026.html">2026 학교생활기록부</a>
+            <a href="chzzk_recap_2026_global.html">2026 전체 결산</a>
+        </nav>
+    </div>
+</header>
+
 <div class="container">
+    <h1 class="page-title"><span>2025</span> 치지직 시청 리포트</h1>
+
     <div id="inputBox" class="input-section">
-        <textarea id="jsonInput" placeholder="치지직 API 응답 JSON을 여기에 붙여넣으세요..."></textarea>
-        <button onclick="visualizeData()">데이터 분석 및 변환</button>
+        <textarea id="jsonInput" placeholder="치지직 2025 연말결산 API 응답 JSON을 여기에 붙여넣으세요..."></textarea>
+        <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="visualizeData()">데이터 분석 및 변환</button>
+            <button type="button" class="btn-secondary" onclick="resetData()">초기화</button>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
     </div>
 
     <div id="summaryArea" class="summary-container">
@@ -166,29 +297,45 @@
         return (num || 0).toLocaleString();
     }
 
+    function resetData() {
+        document.getElementById('jsonInput').value = '';
+        document.getElementById('inputBox').classList.remove('shrunk');
+        document.getElementById('summaryArea').style.display = 'none';
+        document.getElementById('resultArea').innerHTML = '';
+        const errEl = document.getElementById('errorMsg');
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+    }
+
     function visualizeData() {
-        const inputStr = document.getElementById('jsonInput').value;
+        const inputStr = document.getElementById('jsonInput').value.trim();
         const resultArea = document.getElementById('resultArea');
         const summaryArea = document.getElementById('summaryArea');
         const inputBox = document.getElementById('inputBox');
+        const errEl = document.getElementById('errorMsg');
+
+        if (!inputStr) {
+            errEl.textContent = "JSON 데이터를 붙여넣어 주세요.";
+            errEl.style.display = 'block';
+            return;
+        }
 
         try {
             const data = JSON.parse(inputStr);
-            const content = data.content;
-            const list = content.watchRankingList;
+            const content = data.content || data;
+            const list = Array.isArray(content.watchRankingList) ? content.watchRankingList : [];
 
+            errEl.style.display = 'none';
             inputBox.classList.add('shrunk');
             summaryArea.style.display = 'grid';
-            
-            // 상단 요약 업데이트
+
             document.getElementById('totalTime').innerText = formatTime(content.totalWatchingTime);
             document.getElementById('totalLog').innerText = n(content.totalLogPowers);
 
-            // 리스트 생성
             resultArea.innerHTML = list.map(item => `
                 <div class="ranking-item rank-${item.ranking}">
                     <div class="rank-number">${item.ranking}</div>
-                    <img src="${item.channelImageUrl}" class="channel-img" onerror="this.onerror=null; this.src='https://placehold.jp/150x150.png?text=No%20Image';">
+                    <img src="${item.channelImageUrl}" class="channel-img" alt="${item.channelName}" onerror="this.onerror=null; this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Crect width=%22120%22 height=%22120%22 fill=%22%232a2d32%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300ffa3%22 font-size=%2242%22 font-family=%22sans-serif%22%3E?%3C/text%3E%3C/svg%3E';">
                     <div class="info">
                         <div class="channel-name">${item.channelName}</div>
                         <div class="stats-group">
@@ -207,8 +354,11 @@
             `).join('');
 
         } catch (e) {
-            alert("JSON 형식이 올바르지 않습니다.");
+            errEl.textContent = "JSON 형식이 올바르지 않습니다: " + e.message;
+            errEl.style.display = 'block';
             inputBox.classList.remove('shrunk');
+            summaryArea.style.display = 'none';
+            resultArea.innerHTML = '';
         }
     }
 </script>

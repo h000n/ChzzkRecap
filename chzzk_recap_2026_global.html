@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 CHZZK RECAP — 전체 결산 & 스타강사 UI 변환기</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --chzzk-green: #00FFA3;
+      --chzzk-dark: #0F1012;
+      --chalkboard: #1B362C;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background-color: var(--chzzk-dark);
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    .chalkboard-bg {
+      background-color: var(--chalkboard);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.22) 100%);
+      background-size: 20px 20px, 100% 100%;
+    }
+
+    .teacher-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .teacher-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(0, 255, 163, 0.12);
+      border-color: rgba(0, 255, 163, 0.55);
+    }
+
+    .json-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.5;
+      transition: height 0.3s ease, opacity 0.3s ease;
+    }
+
+    .input-shrunk textarea {
+      height: 52px;
+      opacity: 0.65;
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.35s ease-out both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Shared Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#0F1012]/95 backdrop-blur border-b border-[#2C3036]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="index.html" class="inline-flex items-center gap-2 text-[#00FFA3] font-black text-base shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="66" height="20" fill="none" viewBox="0 0 100 30" aria-hidden="true">
+          <path fill="currentColor" d="m26.245 5.223-3.594 19.554h7.206l3.588-19.554zm9.685 0-.96 5.228h8.78L32.336 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994l7.791-9.78zm-12.17 0h-8.183L19.74 0h-8.184L3.765 9.774h8.19L0 24.777h8.19l6.215-7.804-1.433 7.804h7.2l1.797-9.774h-5.994zm34.827 0-3.594 19.554h7.2l3.594-19.554zm9.68 0-.956 5.228h8.73L64.678 24.777h8.184l6.142-7.744-1.422 7.744h7.205l1.797-9.774H80.62l7.757-9.78zm27.075 14.326 2.633-14.326h-7.2l-3.594 19.554h4.658L90.88 30h7.204L100 19.549z"></path>
+        </svg>
+        <span>Recap</span>
+      </a>
+      <nav class="flex flex-wrap gap-1.5" aria-label="페이지 이동">
+        <a href="index.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">홈</a>
+        <a href="chzzkRecap.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">2025 시청 리포트</a>
+        <a href="chzzk_recap_2026.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">2026 학교생활기록부</a>
+        <a href="chzzk_recap_2026_global.html" class="text-xs sm:text-[13px] font-bold px-3 py-1.5 rounded-lg bg-[#00FFA3] text-[#111315] transition">2026 전체 결산</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-black text-white">
+        <span class="text-[#00FFA3]">2026</span> 전체 결산 & 스타강사 UI 변환기
+      </h1>
+    </div>
+
+    <!-- Empty-by-default JSON Input Section -->
+    <section id="inputBox" class="rounded-2xl bg-[#1E2024] border border-[#333] p-4 sm:p-5 transition-all">
+      <textarea id="jsonInput" rows="6" spellcheck="false" placeholder="치지직 2026 전체 결산 API 응답 JSON을 여기에 붙여넣으세요..." class="json-textarea w-full rounded-xl bg-[#2A2D32] border border-[#444] text-[#00FFA3] text-xs sm:text-sm p-3 focus:outline-none focus:ring-2 focus:ring-[#00FFA3]/60 resize-y"></textarea>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="applyJsonBtn" type="button" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-[#00FFA3] text-[#111315] font-extrabold text-sm hover:bg-[#33FFB5] transition">
+          데이터 분석 및 변환
+        </button>
+        <button id="resetJsonBtn" type="button" class="py-3 px-4 rounded-xl bg-[#2F333A] text-gray-200 font-semibold text-sm hover:bg-[#3B4048] transition">
+          초기화
+        </button>
+      </div>
+      <p id="jsonError" class="hidden mt-2 text-xs text-rose-400"></p>
+    </section>
+
+    <!-- Hidden Result Area (Shown ONLY after valid JSON conversion) -->
+    <div id="resultRoot" class="hidden space-y-8">
+      <section class="chalkboard-bg rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span id="gatePill" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#00FFA3]/20 text-[#00FFA3] border border-[#00FFA3]/30"></span>
+          <span id="openDateText" class="text-xs text-emerald-100/80"></span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white">숫자로 보는 2026 치지직</h2>
+        <p class="mt-1 text-sm text-emerald-50/85">올해 치지직에 쌓인 기록과 주요 학사일정, 스타강사 목록입니다.</p>
+
+        <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="섹션 필터">
+          <button data-tab="ALL" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#00FFA3] text-[#111315] transition">전체 보기</button>
+          <button data-tab="STATS" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">서비스 기록</button>
+          <button data-tab="SCHEDULE" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">주요 학사일정</button>
+          <button data-tab="TEACHERS" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">올해의 스타강사</button>
+        </div>
+      </section>
+
+      <section id="sectionStats" class="space-y-4 fade-in">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">SERVICE TOTAL</p>
+            <h3 class="text-xl font-black text-white">올해 치지직 누적 기록</h3>
+          </div>
+          <span class="text-xs text-gray-400">집계 기간: 2025.12.01 ~ 2026.10.31</span>
+        </div>
+        <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <section id="sectionSchedule" class="space-y-4 fade-in">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">2026 ACADEMIC SCHEDULE</p>
+            <h3 class="text-xl font-black text-white">2026 주요 학사일정</h3>
+          </div>
+          <span id="scheduleCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-gray-200"></span>
+        </div>
+        <div id="scheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="sectionTeachers" class="space-y-4 fade-in">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">TOP STREAMER · STAR TEACHER</p>
+            <h3 class="text-xl font-black text-white">올해의 스타강사</h3>
+            <p id="teacherSubtitle" class="text-sm text-gray-400 mt-0.5"></p>
+          </div>
+          <span id="teacherCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-gray-200"></span>
+        </div>
+        <div id="teacherGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SCHEDULE_THEMES = [
+      { bg: "from-sky-100 to-blue-50", chip: "bg-sky-600 text-white", accent: "text-sky-800", border: "border-sky-200", month: "2월" },
+      { bg: "from-emerald-100 to-lime-50", chip: "bg-emerald-600 text-white", accent: "text-emerald-900", border: "border-emerald-200", month: "6월" },
+      { bg: "from-amber-100 to-orange-50", chip: "bg-amber-600 text-white", accent: "text-amber-900", border: "border-amber-200", month: "7~8월" },
+      { bg: "from-rose-100 to-orange-50", chip: "bg-rose-600 text-white", accent: "text-rose-900", border: "border-rose-200", month: "9~10월" },
+      { bg: "from-violet-100 to-indigo-50", chip: "bg-violet-600 text-white", accent: "text-violet-900", border: "border-violet-200", month: "11~12월" }
+    ];
+
+    const SUBJECT_COLOR_MAP = {
+      PE: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+      EARTH_SCIENCE: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+      KOREAN: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+      ART: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+      SOCIAL: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+      PHYSICS: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+      CAREER: "bg-orange-500/20 text-orange-300 border-orange-500/30"
+    };
+
+    let currentTab = "ALL";
+
+    function formatKoreanShort(num) {
+      const n = Number(num) || 0;
+      if (n >= 100000000) return `${(n / 100000000).toFixed(2).replace(/\.?0+$/, "")}억`;
+      if (n >= 10000) return `${Math.round(n / 10000).toLocaleString("ko-KR")}만`;
+      return n.toLocaleString("ko-KR");
+    }
+
+    function fallbackAvatarDataUri(name) {
+      const ch = (name || "T").slice(0, 1);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="#1E3A2F"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00FFA3" font-size="64" font-weight="bold" font-family="sans-serif">${ch}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function extractMonthLabel(period, idx) {
+      if (period && typeof period === "string") {
+        const m = period.match(/^(\d{1,2})\//);
+        if (m) return `${m[1]}월`;
+      }
+      return SCHEDULE_THEMES[idx % SCHEDULE_THEMES.length].month;
+    }
+
+    function updateTabVisibility() {
+      document.getElementById("sectionStats").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "STATS"));
+      document.getElementById("sectionSchedule").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "SCHEDULE"));
+      document.getElementById("sectionTeachers").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "TEACHERS"));
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.className = active
+          ? "tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#00FFA3] text-[#111315] transition"
+          : "tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition";
+      });
+    }
+
+    function renderPayload(raw) {
+      const data = raw && raw.content ? raw.content : raw;
+      if (!data || typeof data !== "object") {
+        throw new Error("유효한 JSON 객체가 아닙니다.");
+      }
+
+      const gate = data.gate || {};
+      const total = data.serviceTotal || {};
+      const schedules = Array.isArray(data.academicScheduleList) ? data.academicScheduleList : [];
+      const teachers = Array.isArray(data.starTeacherList) ? data.starTeacherList : [];
+
+      const gateStatus = gate.status || "OPEN";
+      document.getElementById("gatePill").innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${gateStatus === "OPEN" ? "bg-[#00FFA3]" : "bg-amber-400"}"></span>${escapeHtml(gateStatus)}`;
+      document.getElementById("openDateText").textContent = gate.openDate || "";
+
+      const watchMinutes = Number(total.totalLiveWatchMinutes) || 0;
+      const watchHours = watchMinutes / 60;
+      const liveCount = Number(total.totalLiveCount) || 0;
+      const chatCount = Number(total.totalChatCount) || 0;
+      const clipCount = Number(total.totalClipCreatedCount) || 0;
+
+      const statCards = [
+        { label: "총 라이브 시청시간", big: formatKoreanShort(watchHours), unit: "시간", raw: `${Math.round(watchHours).toLocaleString("ko-KR")}시간`, sub: `${watchMinutes.toLocaleString("ko-KR")}분`, icon: "clock-3", color: "text-[#00FFA3] bg-[#00FFA3]/15 border-[#00FFA3]/30" },
+        { label: "총 채팅 수", big: (chatCount / 100000000).toFixed(1).replace(/\.0$/, "") + "억", unit: "개", raw: `${chatCount.toLocaleString("ko-KR")}개`, sub: "실시간 라이브 채팅 누적", icon: "message-square-text", color: "text-sky-300 bg-sky-500/15 border-sky-500/30" },
+        { label: "총 방송 개수", big: formatKoreanShort(liveCount), unit: "개", raw: `${liveCount.toLocaleString("ko-KR")}개`, sub: "집계 기간 내 진행 라이브", icon: "video", color: "text-amber-300 bg-amber-500/15 border-amber-500/30" },
+        { label: "총 생성 클립 수", big: formatKoreanShort(clipCount), unit: "개", raw: `${clipCount.toLocaleString("ko-KR")}개`, sub: "삭제된 클립 포함 집계", icon: "clapperboard", color: "text-pink-300 bg-pink-500/15 border-pink-500/30" }
+      ];
+
+      document.getElementById("statsGrid").innerHTML = statCards.map(s => `
+        <article class="rounded-2xl bg-[#1C1E22] border border-white/10 p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-gray-300">${s.label}</span>
+            <span class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${s.color}">
+              <i data-lucide="${s.icon}" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div>
+            <p class="flex items-baseline gap-1">
+              <strong class="text-3xl font-black text-white tracking-tight">${s.big}</strong>
+              <span class="text-base font-bold text-gray-300">${s.unit}</span>
+            </p>
+            <p class="mt-1.5 text-xs font-semibold text-[#00FFA3]/90">${s.raw}</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">${s.sub}</p>
+          </div>
+        </article>
+      `).join("");
+
+      document.getElementById("scheduleCountBadge").textContent = `총 ${schedules.length}개 일정`;
+      document.getElementById("scheduleList").innerHTML = schedules.map((item, idx) => {
+        const theme = SCHEDULE_THEMES[idx % SCHEDULE_THEMES.length];
+        const peak = item.peakConcurrent !== null && item.peakConcurrent !== undefined ? Number(item.peakConcurrent) : null;
+        const isLastOdd = schedules.length % 2 === 1 && idx === schedules.length - 1;
+        return `
+          <article class="rounded-2xl bg-gradient-to-br ${theme.bg} border ${theme.border} text-[#1F2421] p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-4 ${isLastOdd ? "md:col-span-2" : ""}">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-black ${theme.chip}">${escapeHtml(extractMonthLabel(item.period, idx))}</span>
+                  <span class="text-xs font-bold ${theme.accent}">${escapeHtml(item.scheduleName || "")}</span>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 bg-white/75 px-2.5 py-1 rounded-lg border border-black/5">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(item.period || "")}
+                </span>
+              </div>
+              <h4 class="text-xl font-black text-[#171A18]">${escapeHtml(item.eventName || "")}</h4>
+              <p class="text-sm leading-6 text-[#323633] whitespace-pre-line font-medium">${escapeHtml(item.text || "")}</p>
+            </div>
+            ${peak ? `
+              <div class="pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700"><i data-lucide="users" class="w-4 h-4"></i>최고 동시 접속</span>
+                <div class="text-right">
+                  <span class="text-lg font-black ${theme.accent}">${formatKoreanShort(peak)} 명</span>
+                  <span class="ml-1.5 text-[11px] font-medium text-gray-600">(${peak.toLocaleString("ko-KR")}명)</span>
+                </div>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("teacherCountBadge").textContent = `총 ${teachers.length}명`;
+      document.getElementById("teacherSubtitle").textContent = `2026년을 빛낸 선생님 ${teachers.length}분을 소개합니다!`;
+      document.getElementById("teacherGrid").innerHTML = teachers.map(item => {
+        const ch = item.channel || {};
+        const chId = ch.channelId || "";
+        const chName = ch.channelName || "스트리머";
+        const subjCode = item.subject || "";
+        const subjName = item.subjectName || subjCode;
+        const badgeStyle = SUBJECT_COLOR_MAP[subjCode] || "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+        const imgUrl = ch.channelImageUrl || "";
+        const href = chId ? `https://chzzk.naver.com/${encodeURIComponent(chId)}` : "#";
+        return `
+          <a href="${href}" ${chId ? 'target="_blank" rel="noopener noreferrer"' : ""} class="teacher-card rounded-2xl bg-[#1C1E22] border border-white/10 p-5 flex flex-col items-center text-center gap-3">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${escapeHtml(subjName)}</span>
+            <div class="w-24 h-24 rounded-2xl overflow-hidden bg-[#141517] border-2 border-white/15 shrink-0">
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(chName)} 프로필" loading="lazy" class="w-full h-full object-cover" data-teacher-name="${escapeHtml(chName)}">
+            </div>
+            <div>
+              <h4 class="text-lg font-black text-white">${escapeHtml(chName)}</h4>
+              <p class="mt-1 text-xs leading-5 text-gray-300 whitespace-pre-line font-medium">${escapeHtml(item.reasonText || "")}</p>
+            </div>
+            <span class="mt-auto pt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#00FFA3]">채널 바로가기<i data-lucide="external-link" class="w-3 h-3"></i></span>
+          </a>
+        `;
+      }).join("");
+
+      document.querySelectorAll("#teacherGrid img").forEach(img => {
+        img.addEventListener("error", () => {
+          img.src = fallbackAvatarDataUri(img.dataset.teacherName || "T");
+        }, { once: true });
+      });
+
+      document.getElementById("resultRoot").classList.remove("hidden");
+      document.getElementById("inputBox").classList.add("input-shrunk");
+      updateTabVisibility();
+
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function applyJson() {
+      const textarea = document.getElementById("jsonInput");
+      const errEl = document.getElementById("jsonError");
+      const str = textarea.value.trim();
+
+      if (!str) {
+        errEl.textContent = "JSON 데이터를 붙여넣어 주세요.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(str);
+        renderPayload(parsed);
+        errEl.classList.add("hidden");
+      } catch (err) {
+        errEl.textContent = `JSON 형식이 올바르지 않습니다: ${err.message}`;
+        errEl.classList.remove("hidden");
+        document.getElementById("resultRoot").classList.add("hidden");
+        document.getElementById("inputBox").classList.remove("input-shrunk");
+      }
+    }
+
+    function resetAll() {
+      document.getElementById("jsonInput").value = "";
+      document.getElementById("jsonError").classList.add("hidden");
+      document.getElementById("resultRoot").classList.add("hidden");
+      document.getElementById("inputBox").classList.remove("input-shrunk");
+      currentTab = "ALL";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("applyJsonBtn").addEventListener("click", applyJson);
+      document.getElementById("resetJsonBtn").addEventListener("click", resetAll);
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentTab = btn.dataset.tab;
+          updateTabVisibility();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
