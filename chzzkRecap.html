@@ -271,6 +271,7 @@
         <textarea id="jsonInput" placeholder="치지직 2025 연말결산 API 응답 JSON을 여기에 붙여넣으세요..."></textarea>
         <div class="btn-row">
             <button type="button" class="btn-primary" onclick="visualizeData()">데이터 분석 및 변환</button>
+            <button type="button" class="btn-secondary" onclick="pasteAndConvert()">붙여넣고 변환</button>
             <button type="button" class="btn-secondary" onclick="resetData()">초기화</button>
         </div>
         <div id="errorMsg" class="error-msg"></div>
@@ -299,7 +300,30 @@
     }
 
     function n(num) {
-        return (num || 0).toLocaleString();
+        return (Number(num) || 0).toLocaleString();
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    async function pasteAndConvert() {
+        const errEl = document.getElementById('errorMsg');
+        let text;
+        try {
+            text = await navigator.clipboard.readText();
+        } catch (e) {
+            errEl.textContent = "클립보드를 읽을 수 없습니다. 권한을 허용하거나 입력창에 직접 붙여넣어 주세요.";
+            errEl.style.display = 'block';
+            return;
+        }
+        document.getElementById('jsonInput').value = text;
+        visualizeData();
     }
 
     function resetData() {
@@ -325,10 +349,15 @@
             return;
         }
 
+        let parsed = false;
         try {
             const data = JSON.parse(inputStr);
-            const content = data.content || data;
-            const list = Array.isArray(content.watchRankingList) ? content.watchRankingList : [];
+            parsed = true;
+            const content = data?.content || data;
+            if (!Array.isArray(content?.watchRankingList)) {
+                throw new Error("2025 시청 리포트 데이터가 아닙니다. 로그인 상태와 API 주소를 확인해 주세요.");
+            }
+            const list = content.watchRankingList.filter(Boolean);
 
             errEl.style.display = 'none';
             inputBox.classList.add('shrunk');
@@ -338,11 +367,11 @@
             document.getElementById('totalLog').innerText = n(content.totalLogPowers);
 
             resultArea.innerHTML = list.map(item => `
-                <div class="ranking-item rank-${item.ranking}">
-                    <div class="rank-number">${item.ranking}</div>
-                    <img src="${item.channelImageUrl}" class="channel-img" alt="${item.channelName}" onerror="this.onerror=null; this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Crect width=%22120%22 height=%22120%22 fill=%22%232a2d32%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300ffa3%22 font-size=%2242%22 font-family=%22sans-serif%22%3E?%3C/text%3E%3C/svg%3E';">
+                <div class="ranking-item rank-${escapeHtml(item.ranking)}">
+                    <div class="rank-number">${escapeHtml(item.ranking)}</div>
+                    <img src="${escapeHtml(item.channelImageUrl)}" class="channel-img" alt="${escapeHtml(item.channelName)}" onerror="this.onerror=null; this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Crect width=%22120%22 height=%22120%22 fill=%22%232a2d32%22/%3E%3Ctext x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300ffa3%22 font-size=%2242%22 font-family=%22sans-serif%22%3E?%3C/text%3E%3C/svg%3E';">
                     <div class="info">
-                        <div class="channel-name">${item.channelName}</div>
+                        <div class="channel-name">${escapeHtml(item.channelName)}</div>
                         <div class="stats-group">
                             <div class="main-stats">
                                 <span>시청: <strong>${formatTime(item.totalWatchingTime)}</strong></span>
@@ -359,7 +388,7 @@
             `).join('');
 
         } catch (e) {
-            errEl.textContent = "JSON 형식이 올바르지 않습니다: " + e.message;
+            errEl.textContent = (parsed ? "데이터를 표시할 수 없습니다: " : "JSON 형식이 올바르지 않습니다: ") + e.message;
             errEl.style.display = 'block';
             inputBox.classList.remove('shrunk');
             summaryArea.style.display = 'none';
