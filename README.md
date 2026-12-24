@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | `index.html` | **메인 허브 페이지** — 2025/2026 각 변환기 페이지로 이동 | - |
 | `chzzkRecap.html` | **2025 시청 리포트** — 총 시청 시간, 통나무 파워, 채널 랭킹, 클립 통계 | `https://api.chzzk.naver.com/service/v1/year-end-users?year=2025` |
-| `chzzk_recap_2026.html` | **2026 개인 학교생활기록부** — `recordFront`, `recordBack`, `award`, `badge` UI 변환 | `https://chzzk.naver.com/event/recap2026` (개발자 도구 Network → `recordFront` 포함 응답) |
-| `chzzk_recap_2026_global.html` | **2026 전체 결산 & 스타강사** — `serviceTotal`, `academicScheduleList`, `starTeacherList` UI 변환 | `https://chzzk.naver.com/event/recap2026` (개발자 도구 Network → `serviceTotal` 포함 응답) |
+| `chzzk_recap_2026.html` | **2026 개인 학교생활기록부** — `recordFront`, `recordBack`, `award`, `badge` UI 변환 | `https://api.chzzk.naver.com/service/v2/year-end-users?year=2026` |
+| `chzzk_recap_2026_global.html` | **2026 전체 결산 & 스타강사** — `serviceTotal`, `academicScheduleList`, `starTeacherList` UI 변환 | `https://api.chzzk.naver.com/service/v1/year-end-summaries?year=2026` |
 
 ## GitHub Pages 설정
 

@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026 CHZZK RECAP — 전체 결산 & 스타강사 UI 변환기</title>
+  <title>2026 CHZZK RECAP — 학교생활기록부 UI 변환기</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
       --chzzk-green: #00FFA3;
-      --chzzk-dark: #0F1012;
-      --chalkboard: #1B362C;
+      --chzzk-dark: #141517;
+      --paper-cream: #FBF8F1;
+      --chalkboard: #1E3A2F;
+      --stamp-red: #D93829;
     }
 
     body {
       font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-      background-color: var(--chzzk-dark);
+      background-color: #0F1012;
       color: #F3F4F6;
       overflow-x: hidden;
     }
@@ -24,17 +26,47 @@
       background-color: var(--chalkboard);
       background-image:
         radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
-        linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.22) 100%);
+        linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.18) 100%);
       background-size: 20px 20px, 100% 100%;
     }
 
-    .teacher-card {
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    .paper-sheet {
+      background-color: var(--paper-cream);
+      color: #1F2421;
+      background-image:
+        linear-gradient(to right, rgba(217, 56, 41, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(160, 145, 118, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(130, 110, 75, 0.25);
     }
-    .teacher-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 32px rgba(0, 255, 163, 0.12);
-      border-color: rgba(0, 255, 163, 0.55);
+
+    .award-paper {
+      background:
+        radial-gradient(circle at top left, rgba(218, 178, 92, 0.18), transparent 40%),
+        radial-gradient(circle at bottom right, rgba(218, 178, 92, 0.18), transparent 40%),
+        #FFFDF6;
+      color: #1D1A16;
+      border: 8px double #B88B3B;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(184, 139, 59, 0.25);
+    }
+
+    .seal-stamp {
+      border: 3px solid var(--stamp-red);
+      color: var(--stamp-red);
+      transform: rotate(-8deg);
+      box-shadow: inset 0 0 0 1px rgba(217, 56, 41, 0.35);
+      font-family: Georgia, 'Batang', 'Gungsuh', serif;
+      letter-spacing: 0.08em;
+    }
+
+    .folder-tab {
+      background: linear-gradient(180deg, #E8CF9C 0%, #D9B775 100%);
+      color: #3E2F15;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.12);
+    }
+
+    .record-table th, .record-table td {
+      border: 1px solid #C9BFA9;
     }
 
     .json-textarea {
@@ -51,6 +83,7 @@
     .fade-in {
       animation: fadeInUp 0.35s ease-out both;
     }
+
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -71,8 +104,8 @@
       <nav class="flex flex-wrap gap-1.5" aria-label="페이지 이동">
         <a href="index.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">홈</a>
         <a href="chzzkRecap.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">2025 시청 리포트</a>
-        <a href="chzzk_recap_2026.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">2026 학교생활기록부</a>
-        <a href="chzzk_recap_2026_global.html" class="text-xs sm:text-[13px] font-bold px-3 py-1.5 rounded-lg bg-[#00FFA3] text-[#111315] transition">2026 전체 결산</a>
+        <a href="chzzk_recap_2026.html" class="text-xs sm:text-[13px] font-bold px-3 py-1.5 rounded-lg bg-[#00FFA3] text-[#111315] transition">2026 학교생활기록부</a>
+        <a href="chzzk_recap_2026_global.html" class="text-xs sm:text-[13px] font-semibold px-3 py-1.5 rounded-lg text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white transition">2026 전체 결산</a>
       </nav>
     </div>
   </header>
@@ -80,22 +113,22 @@
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
     <div>
       <h1 class="text-xl sm:text-2xl font-black text-white">
-        <span class="text-[#00FFA3]">2026</span> 전체 결산 & 스타강사 UI 변환기
+        <span class="text-[#00FFA3]">2026</span> 학교생활기록부 UI 변환기
       </h1>
       <div class="mt-3 rounded-xl bg-[#16181B] border border-[#2C3036] px-4 py-3 text-xs sm:text-sm text-gray-300 leading-relaxed">
         <p class="font-bold text-[#00FFA3] mb-1">JSON 데이터 가져오는 곳</p>
         <p>
-          <a href="https://chzzk.naver.com/event/recap2026" target="_blank" rel="noopener noreferrer" class="underline text-emerald-300 hover:text-[#00FFA3] break-all">https://chzzk.naver.com/event/recap2026</a>
+          <a href="https://api.chzzk.naver.com/service/v2/year-end-users?year=2026" target="_blank" rel="noopener noreferrer" class="underline text-emerald-300 hover:text-[#00FFA3] break-all">https://api.chzzk.naver.com/service/v2/year-end-users?year=2026</a>
         </p>
         <p class="text-[11px] sm:text-xs text-gray-400 mt-1">
-          치지직 로그인 상태에서 위 페이지를 열고 개발자 도구(<code>F12</code>) → <strong>Network</strong> → <strong>Fetch/XHR</strong>에서 <code>serviceTotal</code>이 포함된 응답 JSON을 복사해 붙여넣으세요.
+          치지직 로그인 상태에서 위 API URL을 브라우저에서 열어 응답 JSON 전체를 복사해 붙여넣으세요. (<code>recordFront</code>, <code>recordBack</code>, <code>award</code>, <code>badge</code> 포함)
         </p>
       </div>
     </div>
 
     <!-- Empty-by-default JSON Input Section -->
     <section id="inputBox" class="rounded-2xl bg-[#1E2024] border border-[#333] p-4 sm:p-5 transition-all">
-      <textarea id="jsonInput" rows="6" spellcheck="false" placeholder="치지직 2026 전체 결산 API 응답 JSON을 여기에 붙여넣으세요..." class="json-textarea w-full rounded-xl bg-[#2A2D32] border border-[#444] text-[#00FFA3] text-xs sm:text-sm p-3 focus:outline-none focus:ring-2 focus:ring-[#00FFA3]/60 resize-y"></textarea>
+      <textarea id="jsonInput" rows="6" spellcheck="false" placeholder="치지직 2026 개인 연말결산 API 응답 JSON을 여기에 붙여넣으세요..." class="json-textarea w-full rounded-xl bg-[#2A2D32] border border-[#444] text-[#00FFA3] text-xs sm:text-sm p-3 focus:outline-none focus:ring-2 focus:ring-[#00FFA3]/60 resize-y"></textarea>
       <div class="mt-3 flex flex-wrap gap-2">
         <button id="applyJsonBtn" type="button" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-[#00FFA3] text-[#111315] font-extrabold text-sm hover:bg-[#33FFB5] transition">
           데이터 분석 및 변환
@@ -108,114 +141,249 @@
     </section>
 
     <!-- Hidden Result Area (Shown ONLY after valid JSON conversion) -->
-    <div id="resultRoot" class="hidden space-y-8">
-      <section class="chalkboard-bg rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl">
+    <div id="resultRoot" class="hidden space-y-6">
+
+      <!-- Chalkboard Hero Summary -->
+      <section class="chalkboard-bg rounded-3xl p-5 sm:p-7 border border-white/10 shadow-2xl">
         <div class="flex flex-wrap items-center gap-2 mb-2">
-          <span id="gatePill" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#00FFA3]/20 text-[#00FFA3] border border-[#00FFA3]/30"></span>
-          <span id="openDateText" class="text-xs text-emerald-100/80"></span>
+          <span id="gatePill" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#00FFA3]/20 text-[#00FFA3] border border-[#00FFA3]/30"></span>
+          <span id="stagePill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-gray-100"></span>
+          <span id="openDateText" class="text-xs text-emerald-100/75"></span>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-white">숫자로 보는 2026 치지직</h2>
-        <p class="mt-1 text-sm text-emerald-50/85">올해 치지직에 쌓인 기록과 주요 학사일정, 스타강사 목록입니다.</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">올해의 성적부 도착!</h2>
+        <p class="mt-1 text-sm sm:text-base text-emerald-50/85">
+          <strong id="heroNickname" class="text-[#00FFA3]"></strong>님의 2026학년도 치지직 학교생활기록부입니다.
+        </p>
 
-        <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="섹션 필터">
+        <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="기록부 보기 전환">
           <button data-tab="ALL" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#00FFA3] text-[#111315] transition">전체 보기</button>
-          <button data-tab="STATS" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">서비스 기록</button>
-          <button data-tab="SCHEDULE" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">주요 학사일정</button>
-          <button data-tab="TEACHERS" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">올해의 스타강사</button>
+          <button data-tab="FRONT" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">앞면 · 출석/활동</button>
+          <button data-tab="BACK" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">뒷면 · 성적표/의견</button>
+          <button data-tab="AWARD" type="button" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-emerald-50 hover:bg-white/20 transition">상장 · 뱃지 안내</button>
         </div>
       </section>
 
-      <section id="sectionStats" class="space-y-4 fade-in">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">SERVICE TOTAL</p>
-            <h3 class="text-xl font-black text-white">올해 치지직 누적 기록</h3>
+      <!-- Manila Folder Content -->
+      <section>
+        <div class="flex items-end justify-between px-4 sm:px-6">
+          <div class="folder-tab px-4 sm:px-5 py-2 rounded-t-2xl inline-flex items-center gap-2 font-extrabold text-xs sm:text-sm">
+            <span>학교생활기록부</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#3E2F15]/10 text-[#3E2F15] text-[11px] font-bold">시청자</span>
           </div>
-          <span class="text-xs text-gray-400">집계 기간: 2025.12.01 ~ 2026.10.31</span>
+          <span id="folderRankBadge" class="text-[11px] sm:text-xs font-semibold text-gray-400 pb-2"></span>
         </div>
-        <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      </section>
 
-      <section id="sectionSchedule" class="space-y-4 fade-in">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">2026 ACADEMIC SCHEDULE</p>
-            <h3 class="text-xl font-black text-white">2026 주요 학사일정</h3>
-          </div>
-          <span id="scheduleCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-gray-200"></span>
-        </div>
-        <div id="scheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
+        <div class="rounded-b-3xl rounded-tr-3xl bg-[#D9B775] p-2.5 sm:p-4 shadow-2xl space-y-5">
 
-      <section id="sectionTeachers" class="space-y-4 fade-in">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-bold tracking-widest text-[#00FFA3] uppercase">TOP STREAMER · STAR TEACHER</p>
-            <h3 class="text-xl font-black text-white">올해의 스타강사</h3>
-            <p id="teacherSubtitle" class="text-sm text-gray-400 mt-0.5"></p>
+          <!-- FRONT -->
+          <article id="sectionFront" class="paper-sheet rounded-2xl p-5 sm:p-7 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b-2 border-[#2D2A24]">
+              <div>
+                <p class="text-[11px] font-bold tracking-widest text-[#7A6B52] uppercase">RECORD FRONT</p>
+                <h3 class="text-xl sm:text-2xl font-black text-[#1F2421] mt-0.5">학적 사항 및 활동 기록</h3>
+              </div>
+              <div id="viewerTypeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1F2421] text-[#00FFA3] text-xs font-bold self-start sm:self-auto"></div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-5 rounded-2xl bg-white/80 border border-[#CFC5B0] p-4 flex items-center gap-4">
+                <img id="homeroomImg" src="" alt="담임 교사 프로필" class="w-16 h-16 rounded-2xl object-cover border-2 border-[#1F2421]/15 bg-[#E8E2D5] shrink-0">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-[#7A6B52]">담임 교사 (최다 시청 채널)</p>
+                  <p id="homeroomName" class="text-xl font-black text-[#1F2421] truncate"></p>
+                  <p id="viewerTypeCode" class="text-[11px] font-medium text-[#6B5F49] truncate mt-0.5"></p>
+                </div>
+              </div>
+
+              <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="rounded-xl bg-white/80 border border-[#CFC5B0] p-3">
+                  <p class="text-[11px] font-semibold text-[#7A6B52]">학생 성명</p>
+                  <p id="frontNickname" class="text-base sm:text-lg font-black text-[#1F2421] truncate mt-0.5"></p>
+                </div>
+                <div class="rounded-xl bg-white/80 border border-[#CFC5B0] p-3">
+                  <p class="text-[11px] font-semibold text-[#7A6B52]">입학 순번</p>
+                  <p id="firstWatchRank" class="text-base sm:text-lg font-black text-[#1F2421] mt-0.5"></p>
+                </div>
+                <div class="col-span-2 sm:col-span-1 rounded-xl bg-white/80 border border-[#CFC5B0] p-3">
+                  <p class="text-[11px] font-semibold text-[#7A6B52]">수강 과목(채널)</p>
+                  <p id="channelsWatched" class="text-base sm:text-lg font-black text-[#1F2421] mt-0.5"></p>
+                </div>
+              </div>
+            </div>
+
+            <div id="frontMetricsGrid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+            <div class="mt-5 rounded-2xl bg-[#1F2421] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-[11px] font-bold text-[#00FFA3]">총 라이브 이수 시간</p>
+                <p id="totalWatchFormatted" class="text-2xl sm:text-3xl font-black mt-0.5"></p>
+                <p id="totalWatchMinutesRaw" class="text-xs text-gray-300 mt-0.5"></p>
+              </div>
+              <div class="sm:text-right border-t sm:border-t-0 sm:border-l border-white/15 pt-3 sm:pt-0 sm:pl-5">
+                <p class="text-[11px] font-semibold text-gray-300">같이보기 참여 시간</p>
+                <p id="cowatchFormatted" class="text-lg sm:text-xl font-extrabold text-[#00FFA3]"></p>
+                <p id="cowatchRatio" class="text-xs text-gray-300"></p>
+              </div>
+            </div>
+          </article>
+
+          <!-- BACK -->
+          <article id="sectionBack" class="paper-sheet rounded-2xl p-5 sm:p-7 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b-2 border-[#2D2A24]">
+              <div>
+                <p class="text-[11px] font-bold tracking-widest text-[#7A6B52] uppercase">RECORD BACK</p>
+                <h3 class="text-xl sm:text-2xl font-black text-[#1F2421] mt-0.5">교과 학습 발달 상황 및 종합 의견</h3>
+              </div>
+              <div class="text-xs font-bold text-[#5C503B] bg-[#EFE8D8] px-3 py-1 rounded-lg border border-[#D4C7AD]">
+                평어 기준: 수 · 우 · 미 · 양 · 가
+              </div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 overflow-x-auto">
+                <table class="record-table w-full text-sm border-collapse bg-white/85">
+                  <thead>
+                    <tr class="bg-[#EDE4D1] text-[#2B251B]">
+                      <th class="py-2.5 px-3 text-left font-bold">과목</th>
+                      <th class="py-2.5 px-3 text-center font-bold w-24">성취도</th>
+                      <th class="py-2.5 px-3 text-left font-bold hidden sm:table-cell">평가 그래프</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gradeTableBody"></tbody>
+                </table>
+                <div id="gradeSummaryRow" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
+              </div>
+
+              <div class="lg:col-span-5 rounded-2xl bg-white/90 border border-[#C9BFA9] p-5 flex flex-col justify-between min-h-[240px]">
+                <div>
+                  <div class="flex items-center gap-2 text-[#5C503B] mb-2.5">
+                    <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+                    <span class="text-xs font-extrabold tracking-wide">담임 교사 종합 의견</span>
+                  </div>
+                  <p id="commentText" class="text-sm sm:text-[15px] leading-7 text-[#26231E] whitespace-pre-line font-medium"></p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-dashed border-[#CFC5B0] flex items-center justify-end gap-3">
+                  <div class="text-right">
+                    <p class="text-[11px] text-[#7A6B52] font-semibold">2026학년도 담임</p>
+                    <p id="sealChannelLabel" class="text-base font-black text-[#1F2421]"></p>
+                  </div>
+                  <div class="seal-stamp w-14 h-14 rounded-lg flex flex-col items-center justify-center text-center leading-tight px-1 shrink-0">
+                    <span id="sealStampText" class="text-xs font-black"></span>
+                    <span class="text-[9px] font-bold mt-0.5">印</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- AWARD & BADGE -->
+          <div id="sectionAward" class="grid grid-cols-1 lg:grid-cols-12 gap-5 fade-in">
+            <article class="lg:col-span-8 award-paper rounded-2xl p-6 sm:p-10 text-center">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B88B3B]/15 text-[#7D5B1C] text-xs font-bold mb-3">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                <span id="awardTypeCode"></span>
+              </div>
+              <h3 id="awardTitle" class="text-3xl sm:text-4xl font-black tracking-[0.25em] text-[#2B2212] pl-[0.25em]"></h3>
+              <p class="mt-4 text-sm sm:text-base font-bold text-[#5C4825]">
+                성명: <span id="awardNickname" class="text-lg font-black text-[#1D1A16]"></span>
+              </p>
+              <p id="awardText" class="mt-5 text-base sm:text-lg leading-8 text-[#2C2418] whitespace-pre-line font-semibold max-w-lg mx-auto"></p>
+
+              <div class="mt-8 flex flex-col items-center gap-1">
+                <p id="awardDate" class="text-xs sm:text-sm font-semibold text-[#6E5934]"></p>
+                <div class="mt-2 flex items-center justify-center gap-3">
+                  <span class="text-base sm:text-lg font-black text-[#2B2212]">치지직 CHZZK 총장</span>
+                  <div class="seal-stamp w-11 h-11 rounded-md flex items-center justify-center text-[10px] font-black leading-tight">
+                    치지<br>직인
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <aside class="lg:col-span-4 rounded-2xl bg-[#1C1E22] border border-white/10 p-5 sm:p-6 text-gray-100 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 text-[#00FFA3] mb-2">
+                  <i data-lucide="badge-check" class="w-5 h-5"></i>
+                  <h4 class="text-base font-extrabold">2026 모범학생 뱃지</h4>
+                </div>
+                <p id="badgeNoticeText" class="text-xs sm:text-sm leading-6 text-gray-300 bg-white/5 rounded-xl p-3.5 border border-white/10"></p>
+                <div class="mt-4">
+                  <p class="text-xs font-bold text-gray-400 mb-2">획득한 뱃지 목록</p>
+                  <div id="badgeListContainer" class="rounded-xl bg-[#141517] border border-dashed border-white/15 p-4 text-center text-xs text-gray-400"></div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+                <span>집계 기간</span>
+                <span class="font-semibold text-gray-200">2025.12.01 ~ 2026.10.31</span>
+              </div>
+            </aside>
           </div>
-          <span id="teacherCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-gray-200"></span>
         </div>
-        <div id="teacherGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
     </div>
   </main>
 
   <script>
-    const SCHEDULE_THEMES = [
-      { bg: "from-sky-100 to-blue-50", chip: "bg-sky-600 text-white", accent: "text-sky-800", border: "border-sky-200", month: "2월" },
-      { bg: "from-emerald-100 to-lime-50", chip: "bg-emerald-600 text-white", accent: "text-emerald-900", border: "border-emerald-200", month: "6월" },
-      { bg: "from-amber-100 to-orange-50", chip: "bg-amber-600 text-white", accent: "text-amber-900", border: "border-amber-200", month: "7~8월" },
-      { bg: "from-rose-100 to-orange-50", chip: "bg-rose-600 text-white", accent: "text-rose-900", border: "border-rose-200", month: "9~10월" },
-      { bg: "from-violet-100 to-indigo-50", chip: "bg-violet-600 text-white", accent: "text-violet-900", border: "border-violet-200", month: "11~12월" }
-    ];
+    const SUBJECT_MAP = {
+      KOREAN: { label: "국어", desc: "채팅 · 소통" },
+      PE: { label: "체육", desc: "출석 · 연속성" },
+      TECH_HOME: { label: "기술·가정", desc: "클립 · 제작" },
+      ECONOMY: { label: "경제", desc: "통나무 · 후원" },
+      ART: { label: "미술", desc: "감상 · 문화" },
+      SOCIAL: { label: "사회", desc: "같이보기 · 교류" },
+      MATH: { label: "수학", desc: "승부예측 · 분석" },
+      ENGLISH: { label: "영어", desc: "글로벌 · 시청" },
+      SCIENCE: { label: "과학", desc: "탐구 · 게임" },
+      MUSIC: { label: "음악", desc: "음악 · 버추얼" },
+      ETHICS: { label: "도덕", desc: "매너 · 커뮤니티" }
+    };
 
-    const SUBJECT_COLOR_MAP = {
-      PE: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-      EARTH_SCIENCE: "bg-sky-500/20 text-sky-300 border-sky-500/30",
-      KOREAN: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-      ART: "bg-pink-500/20 text-pink-300 border-pink-500/30",
-      SOCIAL: "bg-violet-500/20 text-violet-300 border-violet-500/30",
-      PHYSICS: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
-      CAREER: "bg-orange-500/20 text-orange-300 border-orange-500/30"
+    const GRADE_MAP = {
+      SU: { label: "수", badge: "bg-emerald-600 text-white", bar: "bg-emerald-500", pct: 95 },
+      U:  { label: "우", badge: "bg-sky-600 text-white", bar: "bg-sky-500", pct: 78 },
+      MI: { label: "미", badge: "bg-amber-500 text-white", bar: "bg-amber-400", pct: 60 },
+      YANG: { label: "양", badge: "bg-orange-500 text-white", bar: "bg-orange-400", pct: 42 },
+      GA: { label: "가", badge: "bg-rose-600 text-white", bar: "bg-rose-500", pct: 25 }
+    };
+
+    const AWARD_TITLE_MAP = {
+      PERFECT_ATTENDANCE: "개 근 상",
+      EXCELLENCE: "우 등 상",
+      HONOR_STUDENT: "모 범 상",
+      PARTICIPATION: "적 극 상",
+      COMMUNICATION: "소 통 상",
+      DONATION: "후 원 상"
     };
 
     let currentTab = "ALL";
 
-    function formatKoreanShort(num) {
-      const n = Number(num) || 0;
-      if (n >= 100000000) return `${(n / 100000000).toFixed(2).replace(/\.?0+$/, "")}억`;
-      if (n >= 10000) return `${Math.round(n / 10000).toLocaleString("ko-KR")}만`;
-      return n.toLocaleString("ko-KR");
+    function formatNumber(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n.toLocaleString("ko-KR") : "0";
     }
 
-    function fallbackAvatarDataUri(name) {
-      const ch = (name || "T").slice(0, 1);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="#1E3A2F"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00FFA3" font-size="64" font-weight="bold" font-family="sans-serif">${ch}</text></svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function formatMinutesToHours(mins) {
+      const m = Math.max(0, Math.round(Number(mins) || 0));
+      return `${Math.floor(m / 60).toLocaleString("ko-KR")}시간 ${m % 60}분`;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function formatDateKorean(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return "";
+      const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return match ? `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일` : dateStr;
     }
 
-    function extractMonthLabel(period, idx) {
-      if (period && typeof period === "string") {
-        const m = period.match(/^(\d{1,2})\//);
-        if (m) return `${m[1]}월`;
-      }
-      return SCHEDULE_THEMES[idx % SCHEDULE_THEMES.length].month;
+    function setFallbackAvatar(imgEl, name) {
+      const safeName = (name || "T").slice(0, 1);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="20" fill="#1F2421"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00FFA3" font-size="38" font-weight="bold" font-family="sans-serif">${safeName}</text></svg>`;
+      imgEl.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
     function updateTabVisibility() {
-      document.getElementById("sectionStats").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "STATS"));
-      document.getElementById("sectionSchedule").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "SCHEDULE"));
-      document.getElementById("sectionTeachers").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "TEACHERS"));
+      document.getElementById("sectionFront").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "FRONT"));
+      document.getElementById("sectionBack").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "BACK"));
+      document.getElementById("sectionAward").classList.toggle("hidden", !(currentTab === "ALL" || currentTab === "AWARD"));
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
         const active = btn.dataset.tab === currentTab;
@@ -231,112 +399,114 @@
         throw new Error("유효한 JSON 객체가 아닙니다.");
       }
 
+      const nickname = data.nickname || "시청자";
       const gate = data.gate || {};
-      const total = data.serviceTotal || {};
-      const schedules = Array.isArray(data.academicScheduleList) ? data.academicScheduleList : [];
-      const teachers = Array.isArray(data.starTeacherList) ? data.starTeacherList : [];
+      const front = data.recordFront || {};
+      const back = data.recordBack || {};
+      const award = data.award || {};
+      const badge = data.badge || {};
+      const homeroom = front.homeroom || {};
+      const viewerType = front.viewerType || {};
 
+      document.getElementById("heroNickname").textContent = nickname;
       const gateStatus = gate.status || "OPEN";
-      document.getElementById("gatePill").innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${gateStatus === "OPEN" ? "bg-[#00FFA3]" : "bg-amber-400"}"></span>${escapeHtml(gateStatus)}`;
+      document.getElementById("gatePill").innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${gateStatus === "OPEN" ? "bg-[#00FFA3]" : "bg-amber-400"}"></span>${gateStatus}`;
+      document.getElementById("stagePill").textContent = data.stage || "REGULAR";
       document.getElementById("openDateText").textContent = gate.openDate || "";
+      document.getElementById("folderRankBadge").textContent = `입학 순번 No. ${formatNumber(front.firstWatchRank)}`;
 
-      const watchMinutes = Number(total.totalLiveWatchMinutes) || 0;
-      const watchHours = watchMinutes / 60;
-      const liveCount = Number(total.totalLiveCount) || 0;
-      const chatCount = Number(total.totalChatCount) || 0;
-      const clipCount = Number(total.totalClipCreatedCount) || 0;
+      document.getElementById("frontNickname").textContent = nickname;
+      document.getElementById("firstWatchRank").textContent = `${formatNumber(front.firstWatchRank)}위`;
+      document.getElementById("channelsWatched").textContent = `${formatNumber(front.channelsWatched)}개`;
+      document.getElementById("homeroomName").textContent = homeroom.channelName || "-";
+      document.getElementById("viewerTypeCode").textContent = `유형: ${viewerType.type || "-"}`;
+      document.getElementById("viewerTypeBadge").innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i><span>${viewerType.text || "치지직 시청자"}</span>`;
 
-      const statCards = [
-        { label: "총 라이브 시청시간", big: formatKoreanShort(watchHours), unit: "시간", raw: `${Math.round(watchHours).toLocaleString("ko-KR")}시간`, sub: `${watchMinutes.toLocaleString("ko-KR")}분`, icon: "clock-3", color: "text-[#00FFA3] bg-[#00FFA3]/15 border-[#00FFA3]/30" },
-        { label: "총 채팅 수", big: (chatCount / 100000000).toFixed(1).replace(/\.0$/, "") + "억", unit: "개", raw: `${chatCount.toLocaleString("ko-KR")}개`, sub: "실시간 라이브 채팅 누적", icon: "message-square-text", color: "text-sky-300 bg-sky-500/15 border-sky-500/30" },
-        { label: "총 방송 개수", big: formatKoreanShort(liveCount), unit: "개", raw: `${liveCount.toLocaleString("ko-KR")}개`, sub: "집계 기간 내 진행 라이브", icon: "video", color: "text-amber-300 bg-amber-500/15 border-amber-500/30" },
-        { label: "총 생성 클립 수", big: formatKoreanShort(clipCount), unit: "개", raw: `${clipCount.toLocaleString("ko-KR")}개`, sub: "삭제된 클립 포함 집계", icon: "clapperboard", color: "text-pink-300 bg-pink-500/15 border-pink-500/30" }
+      const homeroomImg = document.getElementById("homeroomImg");
+      if (homeroom.channelImageUrl) {
+        homeroomImg.onerror = () => setFallbackAvatar(homeroomImg, homeroom.channelName);
+        homeroomImg.src = homeroom.channelImageUrl;
+      } else {
+        setFallbackAvatar(homeroomImg, homeroom.channelName);
+      }
+
+      const metrics = [
+        { label: "출석 일수", value: `${formatNumber(front.visitDays)}일`, icon: "calendar-check" },
+        { label: "최장 연속 출석", value: `${formatNumber(front.longestVisitStreak)}일`, icon: "flame" },
+        { label: "획득 통나무", value: formatNumber(front.totalPointEarned), icon: "coins" },
+        { label: "후원 횟수", value: `${formatNumber(front.donationCount)}회`, icon: "heart-handshake" },
+        { label: "채팅 수", value: `${formatNumber(front.chatCount)}회`, icon: "message-circle" },
+        { label: "생성 클립", value: `${formatNumber(front.clipCount)}개`, icon: "clapperboard" }
       ];
 
-      document.getElementById("statsGrid").innerHTML = statCards.map(s => `
-        <article class="rounded-2xl bg-[#1C1E22] border border-white/10 p-5 flex flex-col justify-between gap-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-bold text-gray-300">${s.label}</span>
-            <span class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${s.color}">
-              <i data-lucide="${s.icon}" class="w-4 h-4"></i>
-            </span>
+      document.getElementById("frontMetricsGrid").innerHTML = metrics.map(m => `
+        <div class="rounded-xl bg-white/85 border border-[#CFC5B0] p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[#7A6B52] mb-1">
+            <span class="text-[11px] font-semibold">${m.label}</span>
+            <i data-lucide="${m.icon}" class="w-3.5 h-3.5 opacity-80"></i>
           </div>
-          <div>
-            <p class="flex items-baseline gap-1">
-              <strong class="text-3xl font-black text-white tracking-tight">${s.big}</strong>
-              <span class="text-base font-bold text-gray-300">${s.unit}</span>
-            </p>
-            <p class="mt-1.5 text-xs font-semibold text-[#00FFA3]/90">${s.raw}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">${s.sub}</p>
-          </div>
-        </article>
+          <p class="text-base sm:text-lg font-black text-[#1F2421]">${m.value}</p>
+        </div>
       `).join("");
 
-      document.getElementById("scheduleCountBadge").textContent = `총 ${schedules.length}개 일정`;
-      document.getElementById("scheduleList").innerHTML = schedules.map((item, idx) => {
-        const theme = SCHEDULE_THEMES[idx % SCHEDULE_THEMES.length];
-        const peak = item.peakConcurrent !== null && item.peakConcurrent !== undefined ? Number(item.peakConcurrent) : null;
-        const isLastOdd = schedules.length % 2 === 1 && idx === schedules.length - 1;
-        return `
-          <article class="rounded-2xl bg-gradient-to-br ${theme.bg} border ${theme.border} text-[#1F2421] p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-4 ${isLastOdd ? "md:col-span-2" : ""}">
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-full text-xs font-black ${theme.chip}">${escapeHtml(extractMonthLabel(item.period, idx))}</span>
-                  <span class="text-xs font-bold ${theme.accent}">${escapeHtml(item.scheduleName || "")}</span>
-                </div>
-                <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 bg-white/75 px-2.5 py-1 rounded-lg border border-black/5">
-                  <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                  ${escapeHtml(item.period || "")}
-                </span>
-              </div>
-              <h4 class="text-xl font-black text-[#171A18]">${escapeHtml(item.eventName || "")}</h4>
-              <p class="text-sm leading-6 text-[#323633] whitespace-pre-line font-medium">${escapeHtml(item.text || "")}</p>
-            </div>
-            ${peak ? `
-              <div class="pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700"><i data-lucide="users" class="w-4 h-4"></i>최고 동시 접속</span>
-                <div class="text-right">
-                  <span class="text-lg font-black ${theme.accent}">${formatKoreanShort(peak)} 명</span>
-                  <span class="ml-1.5 text-[11px] font-medium text-gray-600">(${peak.toLocaleString("ko-KR")}명)</span>
-                </div>
-              </div>
-            ` : ""}
-          </article>
-        `;
-      }).join("");
+      const totalMin = Number(front.totalWatchMinutes) || 0;
+      const coMin = Number(front.cowatchMinutes) || 0;
+      const ratio = totalMin > 0 ? ((coMin / totalMin) * 100).toFixed(1) : "0.0";
+      document.getElementById("totalWatchFormatted").textContent = formatMinutesToHours(totalMin);
+      document.getElementById("totalWatchMinutesRaw").textContent = `${formatNumber(totalMin)}분 시청`;
+      document.getElementById("cowatchFormatted").textContent = formatMinutesToHours(coMin);
+      document.getElementById("cowatchRatio").textContent = `전체 시청의 ${ratio}%`;
 
-      document.getElementById("teacherCountBadge").textContent = `총 ${teachers.length}명`;
-      document.getElementById("teacherSubtitle").textContent = `2026년을 빛낸 선생님 ${teachers.length}분을 소개합니다!`;
-      document.getElementById("teacherGrid").innerHTML = teachers.map(item => {
-        const ch = item.channel || {};
-        const chId = ch.channelId || "";
-        const chName = ch.channelName || "스트리머";
-        const subjCode = item.subject || "";
-        const subjName = item.subjectName || subjCode;
-        const badgeStyle = SUBJECT_COLOR_MAP[subjCode] || "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
-        const imgUrl = ch.channelImageUrl || "";
-        const href = chId ? `https://chzzk.naver.com/${encodeURIComponent(chId)}` : "#";
-        return `
-          <a href="${href}" ${chId ? 'target="_blank" rel="noopener noreferrer"' : ""} class="teacher-card rounded-2xl bg-[#1C1E22] border border-white/10 p-5 flex flex-col items-center text-center gap-3">
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${escapeHtml(subjName)}</span>
-            <div class="w-24 h-24 rounded-2xl overflow-hidden bg-[#141517] border-2 border-white/15 shrink-0">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(chName)} 프로필" loading="lazy" class="w-full h-full object-cover" data-teacher-name="${escapeHtml(chName)}">
-            </div>
-            <div>
-              <h4 class="text-lg font-black text-white">${escapeHtml(chName)}</h4>
-              <p class="mt-1 text-xs leading-5 text-gray-300 whitespace-pre-line font-medium">${escapeHtml(item.reasonText || "")}</p>
-            </div>
-            <span class="mt-auto pt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#00FFA3]">채널 바로가기<i data-lucide="external-link" class="w-3 h-3"></i></span>
-          </a>
-        `;
-      }).join("");
+      const gradeList = Array.isArray(back.gradeList) ? back.gradeList : [];
+      const gradeCounts = {};
+      const gradeBody = document.getElementById("gradeTableBody");
+      if (gradeList.length === 0) {
+        gradeBody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-gray-500">성적 데이터가 없습니다.</td></tr>`;
+      } else {
+        gradeBody.innerHTML = gradeList.map(item => {
+          const subj = SUBJECT_MAP[item.subject] || { label: item.subject || "-", desc: "교과" };
+          const gr = GRADE_MAP[item.grade] || { label: item.grade || "-", badge: "bg-gray-600 text-white", bar: "bg-gray-500", pct: 50 };
+          gradeCounts[gr.label] = (gradeCounts[gr.label] || 0) + 1;
+          return `
+            <tr>
+              <td class="py-2.5 px-3">
+                <span class="font-bold text-[#1F2421]">${subj.label}</span>
+                <span class="ml-1.5 text-[11px] text-[#7A6B52]">${subj.desc}</span>
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full font-black text-sm ${gr.badge}">${gr.label}</span>
+              </td>
+              <td class="py-2.5 px-3 hidden sm:table-cell">
+                <div class="w-full h-2.5 rounded-full bg-[#E8DFCE] overflow-hidden">
+                  <div class="h-full rounded-full ${gr.bar}" style="width: ${gr.pct}%"></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
 
-      document.querySelectorAll("#teacherGrid img").forEach(img => {
-        img.addEventListener("error", () => {
-          img.src = fallbackAvatarDataUri(img.dataset.teacherName || "T");
-        }, { once: true });
-      });
+      document.getElementById("gradeSummaryRow").innerHTML = Object.entries(gradeCounts)
+        .map(([k, v]) => `<span class="px-2.5 py-1 rounded-full bg-[#EDE4D1] text-[#3B3222] font-bold">${k} ${v}과목</span>`)
+        .join("");
+
+      document.getElementById("commentText").textContent = back.commentText || "등록된 종합 의견이 없습니다.";
+      const sealName = back.sealChannelName || homeroom.channelName || "담임";
+      document.getElementById("sealChannelLabel").textContent = sealName;
+      document.getElementById("sealStampText").textContent = sealName.slice(0, 4);
+
+      const awardType = award.type || "";
+      document.getElementById("awardTypeCode").textContent = awardType || "AWARD";
+      document.getElementById("awardTitle").textContent = AWARD_TITLE_MAP[awardType] || "표 창 장";
+      document.getElementById("awardNickname").textContent = nickname;
+      document.getElementById("awardText").textContent = award.text || "";
+      document.getElementById("awardDate").textContent = formatDateKorean(gate.openDate);
+
+      document.getElementById("badgeNoticeText").textContent = badge.noticeText || "모범학생 뱃지 안내가 없습니다.";
+      const awardList = Array.isArray(badge.awardList) ? badge.awardList : [];
+      document.getElementById("badgeListContainer").innerHTML = awardList.length === 0
+        ? `<p class="text-gray-400">아직 획득한 모범학생 뱃지가 없습니다.</p>`
+        : `<div class="flex flex-wrap gap-2 justify-start">${awardList.map(b => `<span class="px-2.5 py-1 rounded-lg bg-[#00FFA3]/15 text-[#00FFA3] border border-[#00FFA3]/30 font-bold text-xs">${typeof b === "string" ? b : (b.name || b.channelName || "뱃지")}</span>`).join("")}</div>`;
 
       document.getElementById("resultRoot").classList.remove("hidden");
       document.getElementById("inputBox").classList.add("input-shrunk");
