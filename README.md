@@ -1,18 +1,15 @@
 # ChzzkRecap
 
-View Recap using API  
-API: `https://api.chzzk.naver.com/service/v1/year-end-users?year=2025`
-
 치지직(CHZZK) 연말결산 API 응답 JSON을 붙여넣으면 리포트 UI로 변환해 주는 정적 웹 페이지 모음입니다. GitHub Pages 배포에 맞춰 `index.html`과 각 페이지의 상단 네비게이션이 서로 연결되어 있으며, 처음 열었을 때는 빈 입력창만 표시됩니다.
 
-## 포함된 파일
+## 포함된 파일 및 데이터 출처
 
-| 파일명 | 설명 |
-| --- | --- |
-| `index.html` | **메인 허브 페이지** — 2025/2026 각 변환기 페이지로 이동 |
-| `chzzkRecap.html` | **2025 시청 리포트** — 총 시청 시간, 통나무 파워, 채널 랭킹, 클립 통계 |
-| `chzzk_recap_2026.html` | **2026 개인 학교생활기록부** — `recordFront`, `recordBack`, `award`, `badge` UI 변환 |
-| `chzzk_recap_2026_global.html` | **2026 전체 결산 & 스타강사** — `serviceTotal`, `academicScheduleList`, `starTeacherList` UI 변환 |
+| 파일명 | 설명 | 데이터 출처 |
+| --- | --- | --- |
+| `index.html` | **메인 허브 페이지** — 2025/2026 각 변환기 페이지로 이동 | - |
+| `chzzkRecap.html` | **2025 시청 리포트** — 총 시청 시간, 통나무 파워, 채널 랭킹, 클립 통계 | `https://api.chzzk.naver.com/service/v1/year-end-users?year=2025` |
+| `chzzk_recap_2026.html` | **2026 개인 학교생활기록부** — `recordFront`, `recordBack`, `award`, `badge` UI 변환 | `https://chzzk.naver.com/event/recap2026` (개발자 도구 Network → `recordFront` 포함 응답) |
+| `chzzk_recap_2026_global.html` | **2026 전체 결산 & 스타강사** — `serviceTotal`, `academicScheduleList`, `starTeacherList` UI 변환 | `https://chzzk.naver.com/event/recap2026` (개발자 도구 Network → `serviceTotal` 포함 응답) |
 
 ## GitHub Pages 설정
 
